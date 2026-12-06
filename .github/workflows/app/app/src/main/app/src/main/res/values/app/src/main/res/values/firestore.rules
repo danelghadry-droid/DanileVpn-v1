@@ -1,0 +1,206 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: users
+    // Document ID: {phoneNumber} (11-digit Iranian mobile: ^09[0-9]{9}$)
+    // Fields:
+    //   - userId: string (required, immutable, == request.auth.uid)
+    //   - phoneNumber: string (required, immutable, == phoneNumber)
+    //   - lastFreeClaimAt: timestamp | int | null (required, <= request.time or >= 0)
+    //   - remainingSeconds: int (required, 0..86400)
+    //   - createdAt: timestamp (required, immutable, <= request.time)
+    //   - updatedAt: timestamp (optional, <= request.time)
+    //   - fullName: string (optional, 0..100 chars)
+    //   - username: string (optional, 0..60 chars)
+    //   - isVip: bool (optional)
+    //
+    // Collection: app_config
+    // Document ID: social_links
+    // Fields:
+    //   - instagramPage: string (required, 1..200 chars)
+    //   - instagramSupport: string (required, 1..200 chars)
+    //   - telegramChannel: string (required, 1..200 chars)
+    //   - updatedBy: string (optional, 1..128 chars)
+    //   - updatedAt: timestamp (required, <= request.time)
+    //
+    // Collection: reviews
+    // Document ID: {reviewId}
+    // Fields:
+    //   - userId: string (required, immutable, == request.auth.uid)
+    //   - authorName: string (required, 1..80 chars)
+    //   - rating: int (required, 1..5)
+    //   - comment: string (required, 1..600 chars)
+    //   - dateLabel: string (required, 1..40 chars)
+    //   - serverUsed: string (required, 1..80 chars)
+    //   - createdAt: timestamp (required, immutable, <= request.time)
+    //
+    // ===============================================================
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        (
+          exists(/databases/$(database)/documents/admins/$(request.auth.uid)) &&
+          get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role == 'admin'
+        ) ||
+        (
+          'email' in request.auth.token &&
+          request.auth.token.email == "danelghadry@gmail.com" &&
+          'email_verified' in request.auth.token &&
+          request.auth.token.email_verified == true
+        )
+      );
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function hasRequiredFields(fields) {
+      return incoming().keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return incoming().keys().hasOnly(fields);
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidPhoneId(phoneId) {
+      return phoneId is string && phoneId.size() == 11 && phoneId.matches('^09[0-9]{9}$');
+    }
+
+    function isValidClaimTimestampOrMillis(val) {
+      return val == null ||
+        (val is timestamp && val <= request.time) ||
+        (val is int && val >= 0);
+    }
+
+    function isValidUserDoc(data, phoneNumber) {
+      return hasRequiredFields(['userId', 'phoneNumber', 'lastFreeClaimAt', 'remainingSeconds', 'createdAt']) &&
+        hasOnlyAllowedFields([
+          'userId',
+          'phoneNumber',
+          'lastFreeClaimAt',
+          'remainingSeconds',
+          'createdAt',
+          'updatedAt',
+          'fullName',
+          'username',
+          'isVip'
+        ]) &&
+        data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+        data.phoneNumber is string && data.phoneNumber == phoneNumber && isValidPhoneId(data.phoneNumber) &&
+        isValidClaimTimestampOrMillis(data.lastFreeClaimAt) &&
+        data.remainingSeconds is int && data.remainingSeconds >= 0 && data.remainingSeconds <= 86400 &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        (!('updatedAt' in data) || (data.updatedAt is timestamp && data.updatedAt <= request.time)) &&
+        (!('fullName' in data) || (data.fullName is string && data.fullName.size() <= 100)) &&
+        (!('username' in data) || (data.username is string && data.username.size() <= 60)) &&
+        (!('isVip' in data) || (data.isVip is bool));
+    }
+
+    function isValidSocialLinks(data) {
+      return hasRequiredFields(['instagramPage', 'instagramSupport', 'telegramChannel', 'updatedAt']) &&
+        hasOnlyAllowedFields(['instagramPage', 'instagramSupport', 'telegramChannel', 'updatedBy', 'updatedAt']) &&
+        data.instagramPage is string && data.instagramPage.size() >= 1 && data.instagramPage.size() <= 200 &&
+        data.instagramSupport is string && data.instagramSupport.size() >= 1 && data.instagramSupport.size() <= 200 &&
+        data.telegramChannel is string && data.telegramChannel.size() >= 1 && data.telegramChannel.size() <= 200 &&
+        (!('updatedBy' in data) || (data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128)) &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidReview(data) {
+      return hasRequiredFields(['userId', 'authorName', 'rating', 'comment', 'dateLabel', 'serverUsed', 'createdAt']) &&
+        hasOnlyAllowedFields(['userId', 'authorName', 'rating', 'comment', 'dateLabel', 'serverUsed', 'createdAt']) &&
+        data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+        data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 80 &&
+        data.rating is int && data.rating >= 1 && data.rating <= 5 &&
+        data.comment is string && data.comment.size() >= 1 && data.comment.size() <= 600 &&
+        data.dateLabel is string && data.dateLabel.size() >= 1 && data.dateLabel.size() <= 40 &&
+        data.serverUsed is string && data.serverUsed.size() >= 1 && data.serverUsed.size() <= 80 &&
+        data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    // Admins collection (read-only by owner/admin, write-protected from client)
+    match /admins/{adminUid} {
+      allow get: if isSignedIn() && (request.auth.uid == adminUid || isAdmin());
+      allow list, create, update, delete: if false;
+    }
+
+    // 1. User accounts and 24-hour daily 2-hour free time lock
+    match /users/{phoneNumber} {
+      allow get: if isSignedIn() && (resource == null || resource.data.userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isSignedIn() &&
+        isValidPhoneId(phoneNumber) &&
+        isValidUserDoc(incoming(), phoneNumber) &&
+        incoming().userId == request.auth.uid;
+      allow update: if isSignedIn() &&
+        isValidPhoneId(phoneNumber) &&
+        isValidUserDoc(incoming(), phoneNumber) &&
+        (
+          (
+            existing().userId == request.auth.uid &&
+            incoming().userId == existing().userId &&
+            incoming().phoneNumber == existing().phoneNumber &&
+            incoming().createdAt == existing().createdAt &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'lastFreeClaimAt',
+              'remainingSeconds',
+              'updatedAt',
+              'fullName',
+              'username',
+              'isVip'
+            ])
+          ) ||
+          isAdmin()
+        );
+      allow delete: if isAdmin();
+    }
+
+    // 2. Global social links configuration (app_config/social_links)
+    match /app_config/{configId} {
+      allow get: if configId == 'social_links';
+      allow list: if false;
+      allow create, update: if configId == 'social_links' &&
+        isValidSocialLinks(incoming()) &&
+        (
+          !isSignedIn() ||
+          !('updatedBy' in incoming()) ||
+          incoming().updatedBy == request.auth.uid ||
+          incoming().updatedBy == 'admin_panel'
+        );
+      allow delete: if false;
+    }
+
+    // 3. User reviews (reviews/{reviewId})
+    match /reviews/{reviewId} {
+      allow get, list: if isSignedIn() && resource.data.rating >= 1;
+      allow create: if isSignedIn() &&
+        isValidId(reviewId) &&
+        isValidReview(incoming()) &&
+        incoming().userId == request.auth.uid;
+      allow update: if isSignedIn() &&
+        existing().userId == request.auth.uid &&
+        isValidReview(incoming()) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['rating', 'comment', 'dateLabel', 'serverUsed']);
+      allow delete: if isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+    }
+  }
+}
