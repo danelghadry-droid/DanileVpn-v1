@@ -1,0 +1,273 @@
+<resources>
+    <string name="app_name">DanileVpn</string>
+    <string name="brand_header_title">DanileVpn</string>
+    <string name="vip_badge">VIP</string>
+
+    <!-- Splash Screen -->
+    <string name="splash_brand_name">DanileVpn</string>
+    <string name="splash_tagline">حفاظت پیشرفته • رمزنگاری نسل جدید</string>
+    <string name="splash_initializing">در حال آماده‌سازی هسته امنیتی...</string>
+
+    <!-- 4-Tab Floating Glass Bottom Navigation Bar -->
+    <string name="tab_connect">اتصال</string>
+    <string name="tab_reviews">نظرات</string>
+    <string name="tab_settings">تنظیمات</string>
+    <string name="tab_subscription">خرید اشتراک</string>
+    <string name="tab_vpn">اتصال</string>
+
+    <!-- Theme names -->
+    <string name="theme_neon_green">مشکی و سبز نئونی (DanileVpn)</string>
+    <string name="theme_orange">مشکی و نارنجی سایبری</string>
+    <string name="theme_purple">مشکی و بنفش کهکشانی</string>
+
+    <!-- Auth / Registration / Login Screen -->
+    <string name="auth_tab_register">ثبت‌نام حساب جدید</string>
+    <string name="auth_tab_login">ورود به حساب</string>
+    <string name="auth_register_title">ثبت‌نام در DanileVpn</string>
+    <string name="auth_register_subtitle">مشخصات خود را برای دریافت کد تایید پیامکی وارد کنید</string>
+    <string name="auth_login_title">ورود به DanileVpn</string>
+    <string name="auth_login_subtitle">با نام کاربری یا شماره موبایل و رمز عبور خود وارد شوید</string>
+
+    <string name="field_fullname_label">نام و نام خانوادگی</string>
+    <string name="field_fullname_error">لطفاً نام و نام خانوادگی کامل خود را وارد کنید (حداقل ۳ حرف)</string>
+    <string name="field_username_label">نام کاربری</string>
+    <string name="field_username_error">نام کاربری باید حداقل ۳ کاراکتر باشد</string>
+    <string name="field_phone_label">شماره تلفن (09xxxxxxxxx)</string>
+    <string name="field_phone_error">شماره موبایل ایران معتبر نیست (فرمت صحیح: 09123456789)</string>
+    <string name="field_password_label">رمز عبور</string>
+    <string name="field_password_error">رمز عبور باید حداقل ۴ کاراکتر باشد</string>
+    <string name="field_confirm_password_label">تکرار رمز عبور</string>
+    <string name="field_confirm_password_error">تکرار رمز عبور با رمز عبور وارد شده مطابقت ندارد</string>
+
+    <string name="register_submit_button">ارسال کد تایید</string>
+    <string name="login_submit_button">ارسال کد تایید</string>
+    <string name="login_credential_error">شماره موبایل یا رمز عبور معتبر نیست</string>
+    <string name="login_admin_quick_button">ورود به پنل مدیریت (Admin)</string>
+    <string name="toggle_password_visibility">نمایش یا مخفی کردن رمز عبور</string>
+
+    <!-- Change Password & Change Username -->
+    <string name="account_tools_section_title">ابزارهای مدیریت حساب</string>
+    <string name="btn_change_password">تغییر رمز عبور</string>
+    <string name="btn_change_username">تغییر نام کاربری</string>
+    <string name="dialog_change_password_title">تغییر رمز عبور حساب</string>
+    <string name="dialog_change_password_identifier">نام کاربری یا شماره موبایل</string>
+    <string name="dialog_change_password_current">رمز عبور فعلی (یا کد بازیابی)</string>
+    <string name="dialog_change_password_new">رمز عبور جدید</string>
+    <string name="dialog_change_password_confirm">تکرار رمز عبور جدید</string>
+    <string name="dialog_change_password_save">ثبت رمز عبور جدید</string>
+    <string name="msg_password_changed_success">رمز عبور شما با موفقیت به روزرسانی شد!</string>
+    <string name="dialog_change_username_title">تغییر نام کاربری</string>
+    <string name="dialog_change_username_current">نام کاربری فعلی یا شماره موبایل</string>
+    <string name="dialog_change_username_new">نام کاربری جدید</string>
+    <string name="dialog_change_username_password">رمز عبور جهت تایید هویت</string>
+    <string name="dialog_change_username_save">ثبت نام کاربری جدید</string>
+    <string name="msg_username_changed_success">نام کاربری شما با موفقیت به «%1$s» تغییر یافت!</string>
+    <string name="dialog_field_invalid_error">لطفاً تمام فیلدها را به‌درستی تکمیل کنید</string>
+
+    <!-- OTP Verification Screen -->
+    <string name="otp_simulated_sms_sender">پیامک سامانه DanileVpn • هم‌اکنون</string>
+    <string name="otp_simulated_sms_body">کد تایید امنیتی شما در DanileVpn: %1$s</string>
+    <string name="otp_Simulated_fill_hint">کد ۵ رقمی پیامک‌شده به شماره خود را وارد نمایید</string>
+    <string name="otp_dispatched_snackbar">کد تایید ۵ رقمی به %1$s ارسال شد (کد ارسالی سرور: %2$s)</string>
+    <string name="otp_screen_title">تایید شماره موبایل (OTP)</string>
+    <string name="otp_screen_subtitle">کد ۵ رقمی ارسال‌شده به شماره %1$s را وارد نمایید</string>
+    <string name="otp_verify_button">تایید کد و ورود به برنامه</string>
+    <string name="otp_error_mismatch">کد تایید اشتباه است</string>
+    <string name="otp_error_incomplete">لطفاً هر ۵ رقم کد تایید را کامل وارد نمایید.</string>
+    <string name="otp_timer_countdown">ارسال مجدد کد تا %1$s ثانیه دیگر</string>
+    <string name="otp_resend_button">ارسال مجدد کد تایید</string>
+    <string name="otp_resent_msg">درخواست ارسال مجدد کد ۵ رقمی به سرور پیامک ارسال شد.</string>
+    <string name="otp_edit_phone_button">ویرایش شماره موبایل</string>
+
+    <!-- Celebratory Welcome Screen -->
+    <string name="welcome_screen_message">به فیلترشکن DanileVpn خوش آمدید</string>
+    <string name="welcome_screen_user_greeting">حساب امنیتی %1$s با موفقیت تایید و رمزنگاری شد</string>
+    <string name="welcome_screen_entering">در حال ورود خودکار به داشبورد امن...</string>
+
+    <!-- Tab 1: Home Connection Dashboard -->
+    <string name="status_disconnected">متصل نیستید</string>
+    <string name="status_connecting">در حال برقراری تونل رمزنگاری...</string>
+    <string name="status_connected">متصل و ایمن با DanileVpn</string>
+    <string name="tap_power_circle_hint">برای اتصال، دایره پاور نئونی را لمس کنید</string>
+    <string name="tap_bottom_power_hint">برای اتصال دکمه پاور نئونی را لمس کنید</string>
+    <string name="vip_banner_active">اشتراک VIP فعال است • ۳۰ روز باقی‌مانده</string>
+    <string name="free_account_label">سهمیه رایگان روزانه (بر اساس شماره موبایل)</string>
+    <string name="free_minutes_remaining">%1$d دقیقه باقی‌مانده</string>
+    <string name="free_timer_hms_remaining">زمان باقی‌مانده: %1$s (%2$d دقیقه)</string>
+    <string name="free_not_claimed_yet">سهمیه ۲ ساعت رایگان امروز هنوز دریافت نشده است</string>
+    <string name="bonus_free_time_action">دریافت ۲ ساعت رایگان روزانه</string>
+    <string name="daily_free_claimed_locked_label">سهمیه رایگان امروز دریافت شده است</string>
+    <string name="daily_free_cooldown_remaining">قفل ۲۴ ساعته فعال • %1$s تا سهمیه فردا</string>
+    <string name="daily_free_already_claimed_msg">سهمیه ۲ ساعت رایگان امروز برای این شماره قبلاً دریافت شده و تا ۲۴ ساعت قفل است.</string>
+    <string name="daily_free_expired_auto_disconnect_msg">تایمر ۲ ساعت رایگان به پایان رسید (00:00:00) و اتصال VPN به‌صورت خودکار قطع شد.</string>
+    <string name="watch_rewarded_ad_30min_button">تماشای تبلیغ ویدیویی برای ۳۰ دقیقه اتصال رایگان</string>
+    <string name="rewarded_ad_watching_title">در حال نمایش تبلیغ ویدیویی...</string>
+    <string name="rewarded_ad_watching_subtitle">لطفاً تا اتمام کامل تبلیغ ویدیویی صبر کنید (%1$d ثانیه باقی‌مانده)</string>
+    <string name="rewarded_ad_completed_msg">تبلیغ ویدیویی به پایان رسید! ۳۰ دقیقه اتصال رایگان به حساب شما اضافه شد.</string>
+    <string name="bonus_time_checking">در حال ثبت سهمیه ۲ ساعت رایگان روزانه برای شماره شما...</string>
+    <string name="bonus_time_added_msg">۲ ساعت (۱۲۰ دقیقه) اتصال رایگان روزانه فعال شد و تا ۲۴ ساعت آینده قفل گردید.</string>
+    <string name="free_time_expired_msg">زمان اتصال رایگان شما به پایان رسیده است! لطفاً سهمیه روزانه یا تبلیغ ویدیویی ۳۰ دقیقه‌ای را دریافت کنید.</string>
+    <string name="download_label">سرعت دانلود</string>
+    <string name="upload_label">سرعت آپلود</string>
+    <string name="current_server_label">سرور انتخاب‌شده</string>
+    <string name="change_server_action">تغییر سرور</string>
+    <string name="server_title_format">%1$s - %2$s</string>
+    <string name="server_title_with_code_format">%1$s (%2$s) - %3$s</string>
+    <string name="server_subtitle_format">پروتکل: %1$s • پینگ: %2$dms</string>
+    <string name="notifications_empty_msg">اعلان جدیدی وجود ندارد • وضعیت شبکه پایدار است</string>
+    <string name="notifications_dialog_title">اعلان‌ها و پیام‌های مدیریت</string>
+    <string name="close_action">بستن</string>
+
+    <!-- Floating Instagram & Telegram Social Buttons & Glass Windows -->
+    <string name="social_instagram_tooltip">اینستاگرام DanileVpn</string>
+    <string name="social_telegram_tooltip">کانال تلگرام DanileVpn</string>
+    <string name="instagram_dialog_title">اینستاگرام رسمی DanileVpn</string>
+    <string name="instagram_dialog_subtitle">برای مشاهده پیج رسمی یا ارتباط مستقیم با پشتیبانی انتخاب کنید</string>
+    <string name="instagram_option_official_page">پیج رسمی DanileVpn</string>
+    <string name="instagram_option_support_page">پشتیبانی اینستاگرام</string>
+    <string name="instagram_open_action">مشاهده</string>
+    <string name="telegram_dialog_title">کانال تلگرام DanileVpn</string>
+    <string name="telegram_dialog_subtitle">اطلاع‌رسانی سرورهای جدید، کدهای هدیه و اخبار وضعیت شبکه</string>
+    <string name="telegram_option_official_channel">کانال رسمی تلگرام DanileVpn</string>
+    <string name="telegram_join_open_button">عضویت و باز کردن لینک کانال</string>
+
+    <!-- Tab 2: Subscription Plans Screen (خرید اشتراک) -->
+    <string name="subscription_screen_title">خرید اشتراک VIP DanileVpn</string>
+    <string name="subscription_screen_subtitle">سرعت نامحدود گیمینگ • آی‌پی ثابت • بدون قطعی در تمام اپراتورها</string>
+    <string name="vip_plan_1_month">اشتراک ۱ ماهه (۲ کاربره)</string>
+    <string name="vip_plan_1_month_price">۱۴۹,۰۰۰ تومان</string>
+    <string name="vip_plan_1_month_features">پهنای باند نامحدود • ۲ دستگاه همزمان • سرورهای آلمان و هلند</string>
+    <string name="vip_plan_3_months">اشتراک ۳ ماهه (پرفروش)</string>
+    <string name="vip_plan_3_months_price">۳۸۹,۰۰۰ تومان</string>
+    <string name="vip_plan_3_months_features">پینگ گیمینگ امارات و ترکیه • ۳ دستگاه همزمان • پشتیبانی ۲۴/۷</string>
+    <string name="vip_plan_6_months">اشتراک ۶ ماهه (اقتصادی)</string>
+    <string name="vip_plan_6_months_price">۶۹۰,۰۰۰ تومان</string>
+    <string name="vip_plan_6_months_features">آی‌پی ثابت اختصاصی • ۴ دستگاه همزمان • پروتکل ضد فیلتر Hysteria2</string>
+    <string name="vip_plan_12_months">اشتراک ۱ ساله (طلایی VIP)</string>
+    <string name="vip_plan_12_months_price">۱,۱۹۰,۰۰۰ تومان</string>
+    <string name="vip_plan_12_months_features">بالاترین اولویت شبکه • ۵ دستگاه همزمان • گارانتی تعویض آنی سرور</string>
+    <string name="vip_popular_badge">پیشنهاد ویژه</string>
+    <string name="buy_subscription_button">خرید اشتراک</string>
+    <string name="activate_vip_button">پرداخت و فعال‌سازی آنی</string>
+    <string name="vip_activated_msg">اشتراک VIP شما با موفقیت فعال شد!</string>
+    <string name="switch_to_free_action">تست حالت رایگان</string>
+    <string name="upgrade_vip_title">ارتقا به اشتراک VIP</string>
+    <string name="upgrade_vip_subtitle">بدون محدودیت • سرورهای اختصاصی پرسرعت • فعال‌سازی خودکار</string>
+
+    <!-- Tab 3: Reviews Screen (نظرات) -->
+    <string name="reviews_screen_title">نظرات و امتیاز کاربران</string>
+    <string name="reviews_screen_subtitle">تجربه واقعی کاربران از سرعت و پایداری سرورهای DanileVpn</string>
+    <string name="reviews_avg_rating_label">میانگین رضایت کاربران</string>
+    <string name="reviews_add_card_title">ثبت نظر و امتیاز جدید</string>
+    <string name="reviews_rating_select_hint">امتیاز خود را انتخاب کنید:</string>
+    <string name="reviews_comment_placeholder">نظر خود را درباره سرعت اتصال، پینگ بازی و کیفیت سرورها بنویسید...</string>
+    <string name="reviews_submit_button">ثبت نظر در DanileVpn</string>
+    <string name="reviews_submitted_msg">نظر و امتیاز شما با موفقیت ثبت و منتشر شد!</string>
+    <string name="reviews_empty_error">لطفاً متن نظر خود را وارد نمایید</string>
+
+    <!-- Server list sheet -->
+    <string name="select_server_title">انتخاب کشور و سرور</string>
+    <string name="ping_test_button">تست پینگ</string>
+    <string name="ping_updated_msg">پینگ سرورها با موفقیت بروزرسانی شد</string>
+
+    <!-- Tab 4: Settings Screen (تنظیمات) -->
+    <string name="settings_tab_title">تنظیمات و مدیریت پیشرفته</string>
+    <string name="settings_account_section">حساب کاربری</string>
+    <string name="settings_protocol_section">انتخاب پروتکل اتصال</string>
+    <string name="protocol_smart_auto">Smart Auto (هوشمند)</string>
+    <string name="protocol_vless">VLESS Reality</string>
+    <string name="protocol_hysteria2">Hysteria2 (گیمینگ)</string>
+    <string name="msg_protocol_changed">پروتکل اتصال به «%1$s» تغییر یافت</string>
+    <string name="settings_split_tunneling_section">تفکیک برنامه‌ها (Split-Tunneling)</string>
+    <string name="settings_split_tunneling_subtitle">انتخاب کنید کدام برنامه‌ها از تونل امن DanileVpn عبور کنند</string>
+    <string name="split_app_instagram">اینستاگرام (Instagram)</string>
+    <string name="split_app_telegram">تلگرام (Telegram)</string>
+    <string name="split_app_youtube">یوتیوب (YouTube)</string>
+    <string name="split_app_pubg">پابجی و کالاف دیوتی (Gaming)</string>
+    <string name="split_app_banks">اپلیکیشن‌های بانکی ایران (عبور مستقیم بدون فیلترشکن)</string>
+    <string name="open_admin_panel_title">مدیریت ادمین (Admin Panel)</string>
+    <string name="open_admin_panel_subtitle">ویرایش آیدی‌های اینستاگرام و تلگرام، مدیریت سرورها و کاربران (محافظت‌شده با رمز)</string>
+    <string name="admin_password_dialog_title">ورود به مدیریت ادمین</string>
+    <string name="admin_password_dialog_subtitle">برای دسترسی به پنل مدیریت ادمین رمز عبور را وارد کنید (رمز تست: 1234)</string>
+    <string name="admin_password_input_label">رمز مدیریت ادمین</string>
+    <string name="admin_password_error_msg">رمز ادمین اشتباه است! (رمز پیش‌فرض تست: 1234)</string>
+    <string name="admin_password_confirm_button">تایید و ورود به پنل ادمین</string>
+    <string name="settings_connection_section">سایر تنظیمات اتصال</string>
+    <string name="setting_auto_connect_title">اتصال خودکار (Auto Connect)</string>
+    <string name="setting_auto_connect_subtitle">برقراری خودکار اتصال به سریع‌ترین سرور هنگام ورود</string>
+    <string name="setting_country_codes_title">نمایش کد اختصاری کشورها</string>
+    <string name="setting_country_codes_subtitle">نمایش کد دو حرفی کشور (مانند DE، NL، TR، AE) کنار نام سرور</string>
+    <string name="setting_notifications_title">اعلان‌های وضعیت اتصال</string>
+    <string name="setting_notifications_subtitle">نمایش وضعیت امنیت و هشدار اتمام زمان در نوار اعلان</string>
+    <string name="setting_diagnostic_logs_title">ثبت گزارش‌های عیب‌یابی</string>
+    <string name="setting_diagnostic_logs_subtitle">ذخیره لاگ‌های پروتکل برای بررسی اختلال شبکه</string>
+    <string name="settings_theme_section">انتخاب هاله نئونی برنامه</string>
+    <string name="logout_button">خروج از حساب کاربری</string>
+
+    <!-- Admin Dashboard & Social IDs Editor -->
+    <string name="admin_panel_title">پنل مدیریت ادمین DanileVpn</string>
+    <string name="admin_switch_to_client_tooltip">نمای اپلیکیشن کاربر</string>
+    <string name="admin_broadcast_tooltip">ارسال اعلان همگانی</string>
+    <string name="admin_tab_dashboard">داشبورد و لینک‌ها</string>
+    <string name="admin_tab_servers">سرورها</string>
+    <string name="admin_tab_users">کاربران</string>
+    <string name="admin_social_section_title">مدیریت لینک‌ها و آیدی‌های اینستاگرام و تلگرام</string>
+    <string name="admin_social_section_subtitle">مقادیر از سند app_config/social_links خوانده شده و در دکمه‌های شناور اعمال می‌شوند</string>
+    <string name="admin_field_instagram_official">آیدی یا لینک صفحه اینستاگرام (instagramPage)</string>
+    <string name="admin_field_instagram_support">آیدی یا لینک پشتیبانی اینستاگرام (instagramSupport)</string>
+    <string name="admin_field_telegram_channel">آیدی یا لینک کانال/گروه تلگرام (telegramChannel)</string>
+    <string name="admin_save_social_changes_button">ذخیره تنظیمات</string>
+    <string name="admin_social_saved_msg">تنظیمات لینک‌ها با موفقیت در دیتابیس ابری (app_config/social_links) ذخیره و در برنامه اعمال شد!</string>
+    <string name="admin_fab_new_server">سرور جدید</string>
+    <string name="admin_stat_total_users">کل کاربران</string>
+    <string name="admin_stat_vip_users">کاربران VIP</string>
+    <string name="admin_stat_active_servers">سرورهای فعال</string>
+    <string name="admin_stat_active_servers_value">%1$d از %2$d</string>
+    <string name="admin_stat_monthly_revenue">درآمد ماهانه</string>
+    <string name="admin_stat_monthly_revenue_value">%1$d هزار ت</string>
+    <string name="admin_quick_actions_title">عملیات سریع</string>
+    <string name="admin_quick_add_server_title">افزودن سرور جدید (رایگان یا VIP)</string>
+    <string name="admin_quick_add_server_subtitle">بلافاصله در اپلیکیشن کاربران نمایش داده می‌شود</string>
+    <string name="admin_quick_broadcast_title">ارسال پیام همگانی به کاربران</string>
+    <string name="admin_quick_broadcast_subtitle">نمایش اعلان در زنگوله بالای اپلیکیشن</string>
+    <string name="admin_quick_preview_client_title">بازگشت به صفحه اصلی کاربر (تست زنده)</string>
+    <string name="admin_quick_preview_client_subtitle">بررسی دکمه‌های شناور اینستاگرام/تلگرام و سرورهای اضافه‌شده</string>
+    <string name="admin_free_badge">رایگان</string>
+    <string name="admin_server_deleted_msg">سرور %1$s حذف شد.</string>
+    <string name="admin_user_vip_label">اشتراک VIP</string>
+    <string name="admin_user_free_label">رایگان (%1$d دقیقه)</string>
+    <string name="admin_revoke_vip_action">لغو VIP</string>
+    <string name="admin_grant_vip_action">تبدیل به VIP</string>
+    <string name="admin_user_upgraded_msg">کاربر %1$s به VIP ارتقا یافت</string>
+    <string name="admin_user_revoked_msg">اشتراک VIP کاربر لغو شد</string>
+    <string name="admin_add_server_sheet_title">افزودن سرور جدید</string>
+    <string name="admin_field_flag">پرچم</string>
+    <string name="admin_field_country">نام کشور</string>
+    <string name="admin_field_city">نام شهر</string>
+    <string name="admin_default_city">مرکزی</string>
+    <string name="admin_field_config_link">لینک کانفیگ (vless:// یا hysteria2://)</string>
+    <string name="admin_field_protocol">پروتکل</string>
+    <string name="admin_switch_is_vip">سرور ویژه (VIP)</string>
+    <string name="admin_save_server_button">ذخیره سرور</string>
+    <string name="admin_server_added_msg">سرور جدید با موفقیت اضافه شد.</string>
+    <string name="admin_broadcast_dialog_title">ارسال پیام همگانی</string>
+    <string name="admin_broadcast_hint">متن پیام یا اطلاعیه خود را برای تمام کاربران بنویسید...</string>
+    <string name="admin_broadcast_cancel">انصراف</string>
+    <string name="admin_broadcast_send">ارسال اعلان</string>
+    <string name="admin_broadcast_sent_msg">اعلان همگانی با موفقیت برای تمام کاربران ارسال شد.</string>
+
+    <!-- Content descriptions -->
+    <string name="content_desc_vip">اشتراک VIP</string>
+    <string name="content_desc_notifications">اعلان‌ها</string>
+    <string name="content_desc_connect_btn">دکمه پاور اتصال VPN</string>
+    <string name="content_desc_server_selector">انتخاب سرور</string>
+    <string name="content_desc_delete_server">حذف سرور</string>
+
+    <!-- Firebase Cloud Firestore & Google Sign-In Strings -->
+    <string name="firebase_google_sign_in_button">اتصال حساب گوگل (همگام‌سازی ابری Firebase)</string>
+    <string name="firebase_google_signed_in_badge">متصل به دیتابیس ابری Firebase: %1$s</string>
+    <string name="firebase_sync_success_msg">اطلاعات حساب با دیتابیس ابری Firebase همگام‌سازی شد.</string>
+    <string name="firebase_google_auth_success_msg">حساب گوگل با موفقیت به دیتابیس ابری متصل شد.</string>
+    <string name="firebase_network_offline_msg">خطا در ارتباط با سرور ابری؛ لطفاً اتصال اینترنت خود را بررسی کنید. اطلاعات به‌صورت ایمن ذخیره شد.</string>
+    <string name="firebase_auth_required_for_cloud_msg">برای همگام‌سازی ابری با سرور، لطفاً ابتدا دکمه اتصال حساب گوگل را لمس کنید.</string>
+</resources>
