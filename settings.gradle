@@ -1,0 +1,2 @@
+rootProject.name = 'DanileVpn'
+include ':app'
