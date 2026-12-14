@@ -1,4 +1,3 @@
-import com.google.gms.googleservices.GoogleServicesPlugin.MissingGoogleServicesStrategy
 
 plugins {
     id("com.android.application")
@@ -8,7 +7,8 @@ plugins {
 
 android {
   namespace = "com.example"
-  compileSdk { version = release(36) { minorApiLevel = 1 } }
+      compileSdk = 36
+
 
   defaultConfig {
     applicationId = "com.aistudio.turbovpn.kxmpzq"
