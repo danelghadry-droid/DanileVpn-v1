@@ -1,519 +1,603 @@
 package com.aistudio.turbovpn.kxmp
 
-import android.Manifest
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
-import android.content.pm.PackageManager
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.KeyframesSpec
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.foundation.Image
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.PowerSettingsNew
-import androidx.compose.material.icons.filled.QrCodeScanner
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.content.ContextCompat
-import com.journeyapps.barcodescanner.ScanContract
-import com.journeyapps.barcodescanner.ScanOptions
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlin.math.cos
+import kotlin.math.sin
 import kotlin.random.Random
+
+private data class VpnServer(
+    val name: String,
+    val protocol: String,
+    val pingMs: Int,
+    val loadPct: Int,
+    val favorite: Boolean = false,
+    val special: Boolean = false,
+    val config: String
+)
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent {
-            AuraSlide01OverlayApp()
-        }
+        setContent { DaniVpnApp() }
     }
-}
-
-private enum class Slide01Phase {
-    DISCONNECTED,
-    CONNECTING,
-    CONNECTED
-}
-
-private data class Slide01Node(
-    val id: String,
-    val name: String,
-    val ping: String,
-    val load: String,
-    val config: String
-)
-
-private fun resolveSlide01DrawableId(context: Context): Int {
-    val candidates = listOf(
-        "slide_01_atom",
-        "slide_01_bg",
-        "slide01_bg",
-        "slide_1_bg"
-    )
-    for (name in candidates) {
-        val id = context.resources.getIdentifier(name, "drawable", context.packageName)
-        if (id != 0) return id
-    }
-    return 0
 }
 
 @Composable
-fun AuraSlide01OverlayApp() {
+fun DaniVpnApp() {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val prefs = remember(context) {
-        context.getSharedPreferences("danile_slide01_prefs", Context.MODE_PRIVATE)
+        context.getSharedPreferences("danivpn_v2_prefs", Context.MODE_PRIVATE)
     }
 
-    val neonGreen = Color(0xFF00FF66)
-    val pureWhite = Color(0xFFFFFFFF)
-    val bgDark = Color(0xFF040A07)
+    val bgTop = Color(0xFF0E1418)
+    val bgBottom = Color(0xFF070A0D)
+    val cardBg = Color(0xFF151D23)
+    val borderSilver = Color(0xFF3A4A54)
+    val accentCyan = Color(0xFF67E8F9)
+    val accentGreen = Color(0xFF22C55E)
+    val silverText = Color(0xFFE5EDF2)
+    val mutedText = Color(0xFF94A3B8)
 
-    val nodes = remember {
-        listOf(
-            Slide01Node("ch-01", "Zürich, CH #01", "14ms", "28% Load", "vless://ch01@142.250.190.46:443#Zurich-CH-01"),
-            Slide01Node("de-01", "Frankfurt, DE #01", "12ms", "18% Load", "vless://de01@185.112.44.88:443#Frankfurt-DE-01"),
-            Slide01Node("nl-02", "Amsterdam, NL #02", "19ms", "25% Load", "vless://nl02@194.126.18.12:443#Amsterdam-NL-02"),
-            Slide01Node("gb-03", "London, UK #03", "24ms", "22% Load", "vless://gb03@51.140.28.74:443#London-UK-03"),
-            Slide01Node("fr-01", "Paris, FR #01", "26ms", "19% Load", "vless://fr01@163.172.88.14:443#Paris-FR-01")
+    var selectedTab by rememberSaveable { mutableIntStateOf(0) }
+    var isConnected by rememberSaveable { mutableStateOf(true) }
+    var isConnecting by remember { mutableStateOf(false) }
+    var elapsedSec by rememberSaveable { mutableIntStateOf(11682) }
+
+    var killSwitch by rememberSaveable { mutableStateOf(true) }
+    var splitTunneling by rememberSaveable { mutableStateOf(false) }
+    var doubleVpn by rememberSaveable { mutableStateOf(true) }
+    var adBlock by rememberSaveable { mutableStateOf(true) }
+    var dnsLeakProtect by rememberSaveable { mutableStateOf(true) }
+    var stealthMode by rememberSaveable { mutableStateOf(false) }
+    var activeProtocol by rememberSaveable { mutableStateOf("WireGuard Ultra") }
+
+    var downloadMbps by remember { mutableStateOf(184.2f) }
+    var uploadMbps by remember { mutableStateOf(92.6f) }
+    var jitterMs by remember { mutableIntStateOf(2) }
+    var packetLoss by remember { mutableStateOf(0.0f) }
+
+    var servers by remember {
+        mutableStateOf(
+            listOf(
+                VpnServer("Germany - Frankfurt #4", "WireGuard", 18, 28, true, false, "wg://de4.danivpn.io:51820"),
+                VpnServer("Germany - Frankfurt #1", "VLESS", 18, 24, true, true, "vless://de1.danivpn.io:443"),
+                VpnServer("Netherlands - Amsterdam", "WireGuard", 26, 31, false, false, "wg://nl1.danivpn.io:51820"),
+                VpnServer("United Kingdom - London", "Trojan", 32, 40, false, true, "trojan://uk1.danivpn.io:443"),
+                VpnServer("United States - New York", "Shadowsocks", 88, 18, false, false, "ss://us1.danivpn.io:8388"),
+                VpnServer("Switzerland - Zurich", "VLESS", 22, 15, true, true, "vless://ch1.danivpn.io:443"),
+                VpnServer("Singapore - SG Premium", "V2Ray", 145, 52, false, true, "vmess://sg1.danivpn.io:443")
+            )
         )
     }
+    var selectedServerIdx by rememberSaveable { mutableIntStateOf(0) }
+    val currentServer = servers[selectedServerIdx]
 
-    var selectedNodeIndex by rememberSaveable { mutableIntStateOf(0) }
-    val currentNode = nodes[selectedNodeIndex]
+    var showImportDialog by remember { mutableStateOf(false) }
+    var importText by rememberSaveable { mutableStateOf("") }
+    var diagMessage by remember { mutableStateOf("Ready for diagnostics") }
 
-    var phase by remember { mutableStateOf(Slide01Phase.DISCONNECTED) }
-    var progress by rememberSaveable { mutableIntStateOf(0) }
-    var elapsedSeconds by rememberSaveable { mutableIntStateOf(0) }
-
-    var multiHopEnabled by rememberSaveable { mutableStateOf(true) }
-    var activeProtocol by rememberSaveable { mutableStateOf("VLESS") }
-    var isTestingNodes by remember { mutableStateOf(false) }
-    var showConfigDialog by remember { mutableStateOf(false) }
-
-    val protocols = remember {
-        listOf("VLESS", "ShadowTLS", "TUIC", "Reality", "Trojan", "WireGuard")
-    }
-
-    val saveAndConnectConfig: (String) -> Unit = { raw ->
-        val cleaned = raw.trim()
-        if (cleaned.isNotEmpty()) {
-            val existing = prefs.getStringSet("configs", emptySet()) ?: emptySet()
-            prefs.edit().putStringSet("configs", (existing + cleaned).toSet()).apply()
-            phase = Slide01Phase.CONNECTING
-            Toast.makeText(context, "کانفیگ ثبت و اتصال آغاز شد", Toast.LENGTH_SHORT).show()
+    LaunchedEffect(isConnected) {
+        while (isConnected) {
+            delay(1000L)
+            elapsedSec += 1
         }
     }
 
-    val qrLauncher = rememberLauncherForActivityResult(ScanContract()) { result ->
-        val contents = result.contents
-        if (!contents.isNullOrBlank()) {
-            saveAndConnectConfig(contents)
+    fun runSpeedTest() {
+        scope.launch {
+            diagMessage = "Running speed test..."
+            delay(500L)
+            downloadMbps = Random.nextInt(140, 290) + Random.nextInt(0, 9) / 10f
+            uploadMbps = Random.nextInt(70, 150) + Random.nextInt(0, 9) / 10f
+            jitterMs = Random.nextInt(1, 7)
+            packetLoss = if (Random.nextInt(10) == 0) 0.1f else 0.0f
+            diagMessage = "Speed test complete: ${downloadMbps} Mbps down"
+        }
+    }
+
+    fun pingAllNodes() {
+        scope.launch {
+            diagMessage = "Pinging all nodes..."
+            delay(400L)
+            servers = servers.map { it.copy(pingMs = Random.nextInt(12, 160)) }
+            diagMessage = "Ping updated for ${servers.size} nodes"
+        }
+    }
+
+    fun toggleConnection() {
+        if (isConnecting) return
+        if (isConnected) {
+            isConnected = false
+            elapsedSec = 0
         } else {
-            Toast.makeText(context, "اسکن لغو شد", Toast.LENGTH_SHORT).show()
-        }
-    }
-
-    val cameraPermissionLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestPermission()
-    ) { granted ->
-        if (granted) {
-            qrLauncher.launch(
-                ScanOptions().apply {
-                    setPrompt("بارکد کانفیگ را داخل کادر قرار دهید")
-                    setBeepEnabled(true)
-                    setOrientationLocked(false)
-                }
-            )
-        } else {
-            Toast.makeText(context, "مجوز دوربین برای اسکن QR لازم است", Toast.LENGTH_SHORT).show()
-        }
-    }
-
-    val launchCameraScan: () -> Unit = {
-        val granted = ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) ==
-            PackageManager.PERMISSION_GRANTED
-        if (granted) {
-            qrLauncher.launch(
-                ScanOptions().apply {
-                    setPrompt("بارکد کانفیگ را داخل کادر قرار دهید")
-                    setBeepEnabled(true)
-                    setOrientationLocked(false)
-                }
-            )
-        } else {
-            cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
-        }
-    }
-
-    LaunchedEffect(phase) {
-        when (phase) {
-            Slide01Phase.DISCONNECTED -> {
-                progress = 0
-                elapsedSeconds = 0
-            }
-            Slide01Phase.CONNECTING -> {
-                progress = 6
-                while (phase == Slide01Phase.CONNECTING && progress < 100) {
-                    delay(70L)
-                    progress = (progress + 8).coerceAtMost(100)
-                }
-                if (phase == Slide01Phase.CONNECTING) {
-                    phase = Slide01Phase.CONNECTED
-                }
-            }
-            Slide01Phase.CONNECTED -> {
-                progress = 100
-                while (phase == Slide01Phase.CONNECTED) {
-                    delay(1000L)
-                    elapsedSeconds += 1
-                }
+            scope.launch {
+                isConnecting = true
+                delay(650L)
+                isConnecting = false
+                isConnected = true
             }
         }
     }
 
-    val isConnected = phase == Slide01Phase.CONNECTED
-    val isConnecting = phase == Slide01Phase.CONNECTING
+    val hh = (elapsedSec / 3600).toString().padStart(2, '0')
+    val mm = ((elapsedSec % 3600) / 60).toString().padStart(2, '0')
+    val ss = (elapsedSec % 60).toString().padStart(2, '0')
 
-    val pulseTransition = rememberInfiniteTransition(label = "slide01_heartbeat")
-    val heartbeatScale by pulseTransition.animateFloat(
-        initialValue = 1.0f,
-        targetValue = 1.0f,
-        animationSpec = infiniteRepeatable(
-            animation = KeyframesSpec(
-                config = KeyframesSpec.KeyframesSpecConfig<Float>().apply {
-                    durationMillis = 1000
-                    1.00f at 0
-                    1.12f at 120 using FastOutSlowInEasing
-                    0.98f at 240 using FastOutSlowInEasing
-                    1.08f at 360 using FastOutSlowInEasing
-                    1.00f at 520 using FastOutSlowInEasing
-                    1.00f at 1000
-                }
-            ),
-            repeatMode = RepeatMode.Restart
-        ),
-        label = "heartbeat_scale"
-    )
-    val activePowerScale = if (isConnected) heartbeatScale else if (isConnecting) 1.04f else 1.0f
-
-    val hh = (elapsedSeconds / 3600).toString().padStart(2, '0')
-    val mm = ((elapsedSeconds % 3600) / 60).toString().padStart(2, '0')
-    val ss = (elapsedSeconds % 60).toString().padStart(2, '0')
-    val uptimeText = "$hh:$mm:$ss"
-
-    val bgResId = remember(context) { resolveSlide01DrawableId(context) }
-
-    BoxWithConstraints(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(
-                Brush.verticalGradient(
-                    listOf(Color(0xFF091B12), bgDark, Color(0xFF020604))
+    Scaffold(
+        containerColor = bgBottom,
+        bottomBar = {
+            NavigationBar(containerColor = Color(0xFF0C1115)) {
+                val items = listOf(
+                    Triple(0, "Home", Icons.Default.Home),
+                    Triple(1, "Servers", Icons.Default.Storage),
+                    Triple(2, "Tools", Icons.Default.Speed),
+                    Triple(3, "Settings", Icons.Default.Settings)
                 )
-            )
-    ) {
-        val w = maxWidth
-        val h = maxHeight
-
-        if (bgResId != 0) {
-            Image(
-                painter = painterResource(id = bgResId),
-                contentDescription = "Slide 01 Background",
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize()
-            )
-        }
-
-        Box(
-            modifier = Modifier
-                .offset(x = w * 0.78f, y = h * 0.068f)
-                .size(width = w * 0.11f, height = h * 0.042f)
-                .clip(RoundedCornerShape(10.dp))
-                .background(neonGreen.copy(alpha = 0.14f))
-                .border(1.dp, neonGreen.copy(alpha = 0.7f), RoundedCornerShape(10.dp))
-                .clickable { launchCameraScan() },
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(Icons.Default.QrCodeScanner, contentDescription = "Scan QR", tint = neonGreen, modifier = Modifier.size(18.dp))
-        }
-
-        Box(
-            modifier = Modifier
-                .offset(x = w * 0.62f, y = h * 0.068f)
-                .size(width = w * 0.15f, height = h * 0.042f)
-                .clip(RoundedCornerShape(10.dp))
-                .clickable { showConfigDialog = true }
-        )
-
-        Box(
-            modifier = Modifier
-                .offset(x = w * 0.46f, y = h * 0.068f)
-                .size(width = w * 0.15f, height = h * 0.042f)
-                .clickable {
-                    if (!isTestingNodes) {
-                        scope.launch {
-                            isTestingNodes = true
-                            delay(300L)
-                            selectedNodeIndex = Random.nextInt(nodes.size)
-                            isTestingNodes = false
-                            Toast.makeText(context, "پینگ نودها به‌روز شد", Toast.LENGTH_SHORT).show()
-                        }
-                    }
-                }
-        )
-
-        Box(
-            modifier = Modifier
-                .offset(x = w * 0.365f, y = h * 0.225f)
-                .size(w * 0.27f)
-                .scale(activePowerScale)
-                .clip(CircleShape)
-                .background(if (isConnected) neonGreen.copy(alpha = 0.18f) else Color.Transparent)
-                .border(
-                    width = if (isConnected) 2.dp else 1.dp,
-                    color = if (isConnected) neonGreen else Color.Transparent,
-                    shape = CircleShape
-                )
-                .clickable {
-                    phase = when (phase) {
-                        Slide01Phase.DISCONNECTED -> Slide01Phase.CONNECTING
-                        Slide01Phase.CONNECTING,
-                        Slide01Phase.CONNECTED -> Slide01Phase.DISCONNECTED
-                    }
-                },
-            contentAlignment = Alignment.Center
-        ) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Icon(Icons.Default.PowerSettingsNew, contentDescription = "Connect", tint = neonGreen, modifier = Modifier.size(26.dp))
-                Text(
-                    text = when (phase) {
-                        Slide01Phase.DISCONNECTED -> "CONNECT"
-                        Slide01Phase.CONNECTING -> "$progress%"
-                        Slide01Phase.CONNECTED -> "ACTIVE"
-                    },
-                    color = pureWhite,
-                    fontSize = 9.sp,
-                    fontWeight = FontWeight.ExtraBold
-                )
-            }
-        }
-
-        Surface(
-            modifier = Modifier
-                .align(Alignment.TopCenter)
-                .padding(top = h * 0.135f),
-            shape = RoundedCornerShape(12.dp),
-            color = bgDark.copy(alpha = 0.72f)
-        ) {
-            Text(
-                text = if (isConnected) "CONNECTED • $uptimeText • 142.8 Mbps"
-                else if (isConnecting) "CONNECTING • $progress%"
-                else "READY • ${currentNode.name} • ${currentNode.ping}",
-                color = neonGreen,
-                fontSize = 10.sp,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
-            )
-        }
-
-        Box(
-            modifier = Modifier
-                .offset(x = w * 0.78f, y = h * 0.495f)
-                .width(56.dp)
-                .height(30.dp)
-                .clip(RoundedCornerShape(16.dp))
-                .background(if (multiHopEnabled) neonGreen.copy(alpha = 0.35f) else Color.White.copy(alpha = 0.15f))
-                .clickable {
-                    multiHopEnabled = !multiHopEnabled
-                    Toast.makeText(
-                        context,
-                        if (multiHopEnabled) "Multi-Hop فعال شد" else "Multi-Hop غیرفعال شد",
-                        Toast.LENGTH_SHORT
-                    ).show()
-                },
-            contentAlignment = if (multiHopEnabled) Alignment.CenterEnd else Alignment.CenterStart
-        ) {
-            Box(
-                modifier = Modifier
-                    .padding(3.dp)
-                    .size(24.dp)
-                    .clip(CircleShape)
-                    .background(pureWhite)
-            )
-        }
-
-        Row(
-            modifier = Modifier
-                .offset(x = w * 0.05f, y = h * 0.625f)
-                .width(w * 0.90f),
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            protocols.forEach { proto ->
-                val active = proto == activeProtocol
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(30.dp)
-                        .padding(horizontal = 1.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .border(1.dp, if (active) neonGreen else Color.Transparent, RoundedCornerShape(12.dp))
-                        .clickable {
-                            activeProtocol = proto
-                            Toast.makeText(context, "پروتکل: $proto", Toast.LENGTH_SHORT).show()
-                        }
-                )
-            }
-        }
-
-        Column(
-            modifier = Modifier
-                .offset(x = w * 0.05f, y = h * 0.695f)
-                .width(w * 0.90f),
-            verticalArrangement = Arrangement.spacedBy(2.dp)
-        ) {
-            nodes.forEachIndexed { idx, node ->
-                val selected = idx == selectedNodeIndex
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(h * 0.031f)
-                        .clip(RoundedCornerShape(8.dp))
-                        .border(1.dp, if (selected) neonGreen.copy(alpha = 0.85f) else Color.Transparent, RoundedCornerShape(8.dp))
-                        .clickable {
-                            selectedNodeIndex = idx
-                            Toast.makeText(context, "سرور: ${node.name}", Toast.LENGTH_SHORT).show()
-                        }
-                )
-            }
-        }
-
-        Box(
-            modifier = Modifier
-                .offset(x = w * 0.06f, y = h * 0.862f)
-                .width(w * 0.88f)
-                .height(h * 0.048f)
-                .clip(RoundedCornerShape(14.dp))
-                .clickable {
-                    val bestIdx = nodes.indices.minByOrNull { i ->
-                        nodes[i].ping.replace("ms", "").toIntOrNull() ?: 999
-                    } ?: 0
-                    selectedNodeIndex = bestIdx
-                    phase = Slide01Phase.CONNECTING
-                    Toast.makeText(context, "بهینه‌ترین نود انتخاب شد: ${nodes[bestIdx].name}", Toast.LENGTH_SHORT).show()
-                }
-        )
-
-        if (showConfigDialog) {
-            var codeInput by rememberSaveable { mutableStateOf("") }
-            AlertDialog(
-                onDismissRequest = { showConfigDialog = false },
-                containerColor = Color(0xFF0B1510),
-                title = { Text("کانفیگ و اسکن QR", color = pureWhite, fontWeight = FontWeight.Bold, fontSize = 14.sp) },
-                text = {
-                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Button(
-                            onClick = {
-                                showConfigDialog = false
-                                launchCameraScan()
-                            },
-                            modifier = Modifier.fillMaxWidth(),
-                            colors = ButtonDefaults.buttonColors(containerColor = neonGreen, contentColor = bgDark)
-                        ) {
-                            Text("باز کردن دوربین برای اسکن", fontWeight = FontWeight.Bold, fontSize = 11.sp)
-                        }
-                        OutlinedTextField(
-                            value = codeInput,
-                            onValueChange = { codeInput = it },
-                            placeholder = { Text("لینک کانفیگ را بچسبانید", fontSize = 11.sp) },
-                            colors = OutlinedTextFieldDefaults.colors(
-                                focusedBorderColor = neonGreen,
-                                unfocusedBorderColor = pureWhite.copy(alpha = 0.3f),
-                                focusedTextColor = pureWhite,
-                                unfocusedTextColor = pureWhite
-                            )
+                items.forEach { (idx, label, icon) ->
+                    NavigationBarItem(
+                        selected = selectedTab == idx,
+                        onClick = { selectedTab = idx },
+                        icon = { Icon(icon, contentDescription = label) },
+                        label = { Text(label, fontSize = 11.sp) },
+                        colors = NavigationBarItemDefaults.colors(
+                            selectedIconColor = accentCyan,
+                            selectedTextColor = accentCyan,
+                            unselectedIconColor = mutedText,
+                            unselectedTextColor = mutedText,
+                            indicatorColor = Color(0xFF1B2932)
                         )
-                        TextButton(onClick = {
-                            val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-                            cm?.setPrimaryClip(ClipData.newPlainText("Config", currentNode.config))
-                            Toast.makeText(context, "کد سرور کپی شد", Toast.LENGTH_SHORT).show()
-                        }) {
-                            Text("کپی لینک سرور فعلی", color = neonGreen, fontSize = 11.sp)
+                    )
+                }
+            }
+        }
+    ) { innerPadding ->
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Brush.verticalGradient(listOf(bgTop, bgBottom)))
+                .padding(innerPadding)
+                .padding(horizontal = 14.dp, vertical = 10.dp)
+        ) {
+            when (selectedTab) {
+                0 -> {
+                    LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        item {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Icon(Icons.Default.Shield, contentDescription = null, tint = silverText)
+                                    Spacer(Modifier.width(8.dp))
+                                    Text("DaniVpn", color = silverText, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                                    Spacer(Modifier.width(6.dp))
+                                    Surface(color = Color(0xFF26333D), shape = RoundedCornerShape(6.dp)) {
+                                        Text("PRO", color = accentCyan, fontSize = 10.sp, modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp))
+                                    }
+                                }
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    IconButton(onClick = { showImportDialog = true }) {
+                                        Icon(Icons.Default.QrCodeScanner, contentDescription = "Import", tint = silverText)
+                                    }
+                                    IconButton(onClick = { showImportDialog = true }) {
+                                        Icon(Icons.Default.Add, contentDescription = "Add", tint = silverText)
+                                    }
+                                }
+                            }
+                        }
+
+                        item {
+                            Surface(
+                                color = cardBg,
+                                shape = RoundedCornerShape(14.dp),
+                                modifier = Modifier.fillMaxWidth().border(1.dp, borderSilver, RoundedCornerShape(14.dp))
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(12.dp),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Column {
+                                        Row(verticalAlignment = Alignment.CenterVertically) {
+                                            Box(
+                                                Modifier.size(8.dp).clip(CircleShape)
+                                                    .background(if (isConnected) accentGreen else mutedText)
+                                            )
+                                            Spacer(Modifier.width(6.dp))
+                                            Text(
+                                                if (isConnecting) "CONNECTING..." else if (isConnected) "CONNECTED • SECURE PROTOCOL" else "DISCONNECTED",
+                                                color = if (isConnected) accentGreen else mutedText,
+                                                fontSize = 11.sp,
+                                                fontWeight = FontWeight.Bold
+                                            )
+                                        }
+                                        Text(
+                                            "IP: 85.203.118.42 • $activeProtocol",
+                                            color = mutedText,
+                                            fontSize = 11.sp
+                                        )
+                                    }
+                                    Text("$hh:$mm:$ss", color = silverText, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                                }
+                            }
+                        }
+
+                        item {
+                            Column(
+                                modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(180.dp)
+                                        .clip(CircleShape)
+                                        .clickable { toggleConnection() },
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Canvas(Modifier.fillMaxSize()) {
+                                        val r = size.minDimension / 2f
+                                        drawCircle(
+                                            color = if (isConnected) accentCyan.copy(alpha = 0.25f) else borderSilver.copy(alpha = 0.35f),
+                                            radius = r - 6f,
+                                            style = Stroke(width = 3f)
+                                        )
+                                        for (i in 0 until 36) {
+                                            val angle = Math.toRadians((i * 10).toDouble())
+                                            val inner = r - if (i % 3 == 0) 22f else 14f
+                                            val p1 = Offset(center.x + (cos(angle) * inner).toFloat(), center.y + (sin(angle) * inner).toFloat())
+                                            val p2 = Offset(center.x + (cos(angle) * (r - 8f)).toFloat(), center.y + (sin(angle) * (r - 8f)).toFloat())
+                                            drawLine(silverText.copy(alpha = 0.45f), p1, p2, strokeWidth = 2f)
+                                        }
+                                    }
+                                    Surface(
+                                        shape = CircleShape,
+                                        color = Color(0xFF222D36),
+                                        modifier = Modifier.size(110.dp).border(2.dp, silverText.copy(alpha = 0.6f), CircleShape)
+                                    ) {
+                                        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                                            Icon(Icons.Default.Security, contentDescription = null, tint = silverText, modifier = Modifier.size(34.dp))
+                                            Text("DaniVpn", color = silverText, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                        }
+                                    }
+                                }
+                                Spacer(Modifier.height(8.dp))
+                                Text(
+                                    if (isConnected) "TAP TO DISCONNECT" else "TAP TO CONNECT",
+                                    color = silverText,
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 13.sp
+                                )
+                                Text(
+                                    if (isConnected) "PROTECTION ACTIVE" else "SHIELD STANDBY",
+                                    color = mutedText,
+                                    fontSize = 11.sp
+                                )
+                            }
+                        }
+
+                        item {
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                                Surface(
+                                    color = cardBg,
+                                    shape = RoundedCornerShape(12.dp),
+                                    modifier = Modifier.weight(1.6f).border(1.dp, borderSilver, RoundedCornerShape(12.dp))
+                                        .clickable { selectedTab = 1 }
+                                ) {
+                                    Column(Modifier.padding(12.dp)) {
+                                        Text(currentServer.name, color = silverText, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                                        Text("Ping: ${currentServer.pingMs} ms • Load: ${currentServer.loadPct}%", color = mutedText, fontSize = 11.sp)
+                                    }
+                                }
+                                Surface(
+                                    color = cardBg,
+                                    shape = RoundedCornerShape(12.dp),
+                                    modifier = Modifier.weight(0.7f).border(1.dp, borderSilver, RoundedCornerShape(12.dp))
+                                        .clickable { runSpeedTest() }
+                                ) {
+                                    Column(Modifier.padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                                        Icon(Icons.Default.Speed, contentDescription = null, tint = accentCyan)
+                                        Text("Speed", color = silverText, fontSize = 11.sp)
+                                    }
+                                }
+                                Surface(
+                                    color = cardBg,
+                                    shape = RoundedCornerShape(12.dp),
+                                    modifier = Modifier.weight(0.7f).border(1.dp, borderSilver, RoundedCornerShape(12.dp))
+                                        .clickable { pingAllNodes() }
+                                ) {
+                                    Column(Modifier.padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                                        Icon(Icons.Default.NetworkPing, contentDescription = null, tint = accentCyan)
+                                        Text("Ping", color = silverText, fontSize = 11.sp)
+                                    }
+                                }
+                            }
+                        }
+
+                        item {
+                            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                                GraphCard("Download: $downloadMbps Mbps", listOf(0.3f, 0.6f, 0.45f, 0.85f, 0.7f, 0.9f), cardBg, borderSilver, accentCyan, Modifier.weight(1f))
+                                GraphCard("Upload: $uploadMbps Mbps", listOf(0.2f, 0.4f, 0.35f, 0.55f, 0.48f, 0.65f), cardBg, borderSilver, silverText, Modifier.weight(1f))
+                            }
+                        }
+
+                        item {
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                                QuickToggleTile("Kill Switch", killSwitch, { killSwitch = it }, cardBg, borderSilver, accentCyan, Modifier.weight(1f))
+                                QuickToggleTile("Split", splitTunneling, { splitTunneling = it }, cardBg, borderSilver, accentCyan, Modifier.weight(1f))
+                                QuickToggleTile("Double VPN", doubleVpn, { doubleVpn = it }, cardBg, borderSilver, accentCyan, Modifier.weight(1f))
+                                QuickToggleTile("Ad Block", adBlock, { adBlock = it }, cardBg, borderSilver, accentCyan, Modifier.weight(1f))
+                            }
                         }
                     }
-                },
-                confirmButton = {
-                    Button(
-                        onClick = {
-                            saveAndConnectConfig(codeInput)
-                            showConfigDialog = false
-                        },
-                        colors = ButtonDefaults.buttonColors(containerColor = neonGreen, contentColor = bgDark)
-                    ) {
-                        Text("ثبت", fontWeight = FontWeight.Bold)
+                }
+
+                1 -> {
+                    var query by rememberSaveable { mutableStateOf("") }
+                    var filter by rememberSaveable { mutableStateOf("All") }
+                    val filtered = servers.filter { s ->
+                        (query.isBlank() || s.name.contains(query, true) || s.protocol.contains(query, true)) &&
+                            when (filter) {
+                                "Fav" -> s.favorite
+                                "Low" -> s.pingMs <= 35
+                                "Special" -> s.special
+                                else -> true
+                            }
                     }
-                },
-                dismissButton = {
-                    TextButton(onClick = { showConfigDialog = false }) {
-                        Text("بستن", color = pureWhite.copy(alpha = 0.7f))
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Text("Servers & Nodes", color = silverText, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                        OutlinedTextField(
+                            value = query,
+                            onValueChange = { query = it },
+                            placeholder = { Text("Search country, node or protocol...", color = mutedText, fontSize = 12.sp) },
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            listOf("All", "Fav", "Low", "Special").forEach { tag ->
+                                FilterChip(
+                                    selected = filter == tag,
+                                    onClick = { filter = tag },
+                                    label = { Text(tag, fontSize = 11.sp) }
+                                )
+                            }
+                        }
+                        LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.weight(1f)) {
+                            itemsIndexed(filtered) { _, node ->
+                                val realIdx = servers.indexOf(node)
+                                Surface(
+                                    color = if (realIdx == selectedServerIdx) Color(0xFF1C2B36) else cardBg,
+                                    shape = RoundedCornerShape(12.dp),
+                                    modifier = Modifier.fillMaxWidth()
+                                        .border(1.dp, if (realIdx == selectedServerIdx) accentCyan else borderSilver, RoundedCornerShape(12.dp))
+                                        .clickable {
+                                            if (realIdx >= 0) selectedServerIdx = realIdx
+                                            selectedTab = 0
+                                        }
+                                ) {
+                                    Row(Modifier.padding(12.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                                        Column {
+                                            Text(node.name, color = silverText, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                                            Text("${node.protocol} • Load ${node.loadPct}%", color = mutedText, fontSize = 11.sp)
+                                        }
+                                        Text("${node.pingMs} ms", color = accentGreen, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                    }
+                                }
+                            }
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                            Button(
+                                onClick = {
+                                    val best = servers.indices.minByOrNull { servers[it].pingMs } ?: 0
+                                    selectedServerIdx = best
+                                    selectedTab = 0
+                                },
+                                modifier = Modifier.weight(1f)
+                            ) { Text("Auto-Select Fastest", fontSize = 12.sp) }
+                            OutlinedButton(onClick = { showImportDialog = true }, modifier = Modifier.weight(1f)) {
+                                Text("Import Config", fontSize = 12.sp)
+                            }
+                        }
                     }
                 }
-            )
+
+                2 -> {
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Text("Speed & Network Diagnostics", color = silverText, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                        Surface(color = cardBg, shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth().border(1.dp, borderSilver, RoundedCornerShape(16.dp))) {
+                            Column(Modifier.padding(18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text("$downloadMbps Mbps", color = accentCyan, fontSize = 30.sp, fontWeight = FontWeight.Bold)
+                                Text("EXCELLENT CONNECTION", color = accentGreen, fontSize = 11.sp)
+                                Spacer(Modifier.height(10.dp))
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                                    Text("Ping: ${currentServer.pingMs} ms", color = silverText, fontSize = 12.sp)
+                                    Text("Jitter: $jitterMs ms", color = silverText, fontSize = 12.sp)
+                                    Text("Loss: $packetLoss%", color = silverText, fontSize = 12.sp)
+                                }
+                            }
+                        }
+                        Button(onClick = { runSpeedTest() }, modifier = Modifier.fillMaxWidth()) {
+                            Text("Run Full Speed Test")
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                            OutlinedButton(onClick = { pingAllNodes() }, modifier = Modifier.weight(1f)) { Text("Ping All Nodes", fontSize = 11.sp) }
+                            OutlinedButton(onClick = { diagMessage = "MTR: 0 hops dropped" }, modifier = Modifier.weight(1f)) { Text("MTR Diagnostics", fontSize = 11.sp) }
+                            OutlinedButton(onClick = { diagMessage = "DNS Leak: Protected" }, modifier = Modifier.weight(1f)) { Text("DNS Leak Test", fontSize = 11.sp) }
+                        }
+                        Text(diagMessage, color = mutedText, fontSize = 12.sp)
+                    }
+                }
+
+                else -> {
+                    LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        item { Text("Advanced Tools & Settings", color = silverText, fontWeight = FontWeight.Bold, fontSize = 18.sp) }
+                        item { SettingSwitchRow("Kill Switch", "Prevents data leak on disconnect", killSwitch) { killSwitch = it } }
+                        item { SettingSwitchRow("Split Tunneling", "App bypass routing", splitTunneling) { splitTunneling = it } }
+                        item { SettingSwitchRow("Double VPN / Multi-Hop", "Routes through two encrypted hops", doubleVpn) { doubleVpn = it } }
+                        item { SettingSwitchRow("Ad & Tracker Blocker", "Blocks ads and trackers", adBlock) { adBlock = it } }
+                        item { SettingSwitchRow("DNS Leak Protection", "Encrypted custom DNS", dnsLeakProtect) { dnsLeakProtect = it } }
+                        item { SettingSwitchRow("Stealth Obfuscation", "Bypass deep packet inspection", stealthMode) { stealthMode = it } }
+                        item {
+                            Text("Protocol Selection", color = silverText, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 6.dp)) {
+                                listOf("WireGuard Ultra", "VLESS", "Trojan", "Shadowsocks").forEach { proto ->
+                                    FilterChip(
+                                        selected = activeProtocol == proto,
+                                        onClick = { activeProtocol = proto },
+                                        label = { Text(proto, fontSize = 10.sp) }
+                                    )
+                                }
+                            }
+                        }
+                        item {
+                            OutlinedButton(
+                                onClick = {
+                                    val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                                    cm?.setPrimaryClip(ClipData.newPlainText("Config", currentServer.config))
+                                    Toast.makeText(context, "Config copied", Toast.LENGTH_SHORT).show()
+                                },
+                                modifier = Modifier.fillMaxWidth()
+                            ) { Text("Copy Active Config") }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    if (showImportDialog) {
+        AlertDialog(
+            onDismissRequest = { showImportDialog = false },
+            containerColor = cardBg,
+            title = { Text("Import Config", color = silverText) },
+            text = {
+                OutlinedTextField(
+                    value = importText,
+                    onValueChange = { importText = it },
+                    placeholder = { Text("Paste vless://, wg:// or trojan://", fontSize = 12.sp) }
+                )
+            },
+            confirmButton = {
+                Button(onClick = {
+                    val trimmed = importText.trim()
+                    if (trimmed.isNotEmpty()) {
+                        val existing = prefs.getStringSet("custom_configs", emptySet()) ?: emptySet()
+                        prefs.edit().putStringSet("custom_configs", existing + trimmed).apply()
+                        servers = servers + VpnServer("Custom Node", "Custom", 20, 10, true, true, trimmed)
+                        importText = ""
+                        Toast.makeText(context, "Config added", Toast.LENGTH_SHORT).show()
+                    }
+                    showImportDialog = false
+                }) { Text("Save") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showImportDialog = false }) { Text("Cancel", color = mutedText) }
+            }
+        )
+    }
+}
+
+@Composable
+private fun GraphCard(
+    title: String,
+    points: List<Float>,
+    cardBg: Color,
+    border: Color,
+    strokeColor: Color,
+    modifier: Modifier = Modifier
+) {
+    Surface(color = cardBg, shape = RoundedCornerShape(12.dp), modifier = modifier.border(1.dp, border, RoundedCornerShape(12.dp))) {
+        Column(Modifier.padding(10.dp)) {
+            Text(title, color = Color(0xFFE5EDF2), fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+            Spacer(Modifier.height(6.dp))
+            Canvas(Modifier.fillMaxWidth().height(48.dp)) {
+                if (points.size < 2) return@Canvas
+                val stepX = size.width / (points.size - 1)
+                val path = Path()
+                points.forEachIndexed { i, v ->
+                    val x = i * stepX
+                    val y = size.height * (1f - v.coerceIn(0.1f, 0.95f))
+                    if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
+                }
+                drawPath(path, strokeColor, style = Stroke(width = 3f, cap = StrokeCap.Round))
+            }
+        }
+    }
+}
+
+@Composable
+private fun QuickToggleTile(
+    label: String,
+    checked: Boolean,
+    onChecked: (Boolean) -> Unit,
+    cardBg: Color,
+    border: Color,
+    activeColor: Color,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        color = cardBg,
+        shape = RoundedCornerShape(12.dp),
+        modifier = modifier
+            .border(1.dp, if (checked) activeColor.copy(alpha = 0.6f) else border, RoundedCornerShape(12.dp))
+            .clickable { onChecked(!checked) }
+    ) {
+        Column(Modifier.padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(label, color = Color(0xFFE5EDF2), fontSize = 10.sp, maxLines = 1)
+            Spacer(Modifier.height(4.dp))
+            Text(if (checked) "ON" else "OFF", color = if (checked) activeColor else Color(0xFF94A3B8), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+        }
+    }
+}
+
+@Composable
+private fun SettingSwitchRow(title: String, subtitle: String, checked: Boolean, onChecked: (Boolean) -> Unit) {
+    Surface(color = Color(0xFF151D23), shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
+        Row(
+            Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(title, color = Color(0xFFE5EDF2), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                Text(subtitle, color = Color(0xFF94A3B8), fontSize = 11.sp)
+            }
+            Switch(checked = checked, onCheckedChange = onChecked)
         }
     }
 }
