@@ -17,7 +17,6 @@ import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -28,6 +27,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -280,7 +280,6 @@ fun AuraSlide01OverlayApp() {
             )
         }
 
-        // دکمه اسکنر QR دوربین
         Box(
             modifier = Modifier
                 .offset(x = w * 0.78f, y = h * 0.068f)
@@ -294,7 +293,6 @@ fun AuraSlide01OverlayApp() {
             Icon(Icons.Default.QrCodeScanner, contentDescription = "Scan QR", tint = neonGreen, modifier = Modifier.size(18.dp))
         }
 
-        // دکمه Config
         Box(
             modifier = Modifier
                 .offset(x = w * 0.62f, y = h * 0.068f)
@@ -303,7 +301,6 @@ fun AuraSlide01OverlayApp() {
                 .clickable { showConfigDialog = true }
         )
 
-        // دکمه Update / تست سریع نودها
         Box(
             modifier = Modifier
                 .offset(x = w * 0.46f, y = h * 0.068f)
@@ -321,7 +318,6 @@ fun AuraSlide01OverlayApp() {
                 }
         )
 
-        // دکمه پاور مرکزی با ضربان قلب
         Box(
             modifier = Modifier
                 .offset(x = w * 0.365f, y = h * 0.225f)
@@ -358,7 +354,6 @@ fun AuraSlide01OverlayApp() {
             }
         }
 
-        // وضعیت زنده Uptime و Speed
         Surface(
             modifier = Modifier
                 .align(Alignment.TopCenter)
@@ -377,7 +372,6 @@ fun AuraSlide01OverlayApp() {
             )
         }
 
-        // سوئیچ Multi-Hop
         Box(
             modifier = Modifier
                 .offset(x = w * 0.78f, y = h * 0.495f)
@@ -404,7 +398,6 @@ fun AuraSlide01OverlayApp() {
             )
         }
 
-        // انتخاب پروتکل
         Row(
             modifier = Modifier
                 .offset(x = w * 0.05f, y = h * 0.625f)
@@ -428,7 +421,6 @@ fun AuraSlide01OverlayApp() {
             }
         }
 
-        // ماتریس ۵ سرور
         Column(
             modifier = Modifier
                 .offset(x = w * 0.05f, y = h * 0.695f)
@@ -451,7 +443,6 @@ fun AuraSlide01OverlayApp() {
             }
         }
 
-        // انتخاب خودکار بهینه‌ترین نود
         Box(
             modifier = Modifier
                 .offset(x = w * 0.06f, y = h * 0.862f)
