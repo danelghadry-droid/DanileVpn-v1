@@ -100,10 +100,10 @@ private data class Slide01Node(
 
 private fun resolveSlide01DrawableId(context: Context): Int {
     val candidates = listOf(
+        "slide_01_atom",
         "slide_01_bg",
         "slide01_bg",
-        "slide_1_bg",
-        "img_1797528287738"
+        "slide_1_bg"
     )
     for (name in candidates) {
         val id = context.resources.getIdentifier(name, "drawable", context.packageName)
